@@ -34,6 +34,15 @@ const len = (s) => [...String(s)].length;
   check("上級の場面が12以上", G.TE.filter((t) => t.k === "q" && t.h).length >= 12, G.TE.filter((t) => t.h).length);
 }
 {
+  // 2026-12-22 おもしろさ：答えが「条件しだいでよい」の場面が82のうち5つだけで、「いけない」を選ぶだけで半分当たった。条件しだいの場面を足し、答えのかたよりを小さくする
+  const qs = G.TE.filter((t) => t.k === "q"), cnt = {};
+  for (const t of qs) cnt[t.ans] = (cnt[t.ans] || 0) + 1;
+  const jo = (cnt["条件しだいでよい"] || 0) / qs.length, top = Math.max(...["してよい", "いけない", "条件しだいでよい"].map((x) => cnt[x] || 0)) / qs.length;
+  check("答えが「条件しだいでよい」の場面が1割以上・いちばん多い答え（してよい・いけない）が5割以下（前は6%・45%）", jo >= 0.1 && top <= 0.5, `条件しだい ${(jo * 100).toFixed(0)}%・最多 ${(top * 100).toFixed(0)}%`);
+  const past = ["2026-11-07", "2026-12-01", "2026-12-23"].every((d) => G.dailyTags(d).every((t) => G.BYTE[t.split(":")[1]] && G.TE.indexOf(G.BYTE[t.split(":")[1]]) < 82));
+  check("過去の日（〜2026-12-23）の今日の5問・上級は、前の82場面だけから（足した場面は 2026-12-24 から）", past && G.dailyTags("2026-12-24").every(G.ok));
+}
+{
   // 全部の札を作り、正解が選び肢にある・選び肢が重ならない・同じ札で同じ問題
   const bad = [];
   for (const t of G.pool("all")) {
