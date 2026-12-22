@@ -103,6 +103,14 @@
     ["genga", "jin", 0, "買った原画を飾る", "自分が買った絵（原画）を、自分の店の中に飾るのは？", "してよい", "いけない", "条件しだいでよい", "原画の持ち主は展示できる（屋外にずっと置くのは除く）", "美術・写真の原作品の所有者は展示できる。街路・公園など屋外に恒常的に設置する場合は除く（著作権法45条1項・2項）", ["law"]],
     ["shingai-batsu", "jin", 0, "丸ごとコピーして売る", "他人の小説を無断で丸ごとコピーして売ると？", "10年以下の拘禁刑・1000万円以下の罰金など", "罰金だけで、拘禁刑はない", "作者に謝れば罰則はない", "著作権の侵害には重い刑罰がある", "10年以下の拘禁刑・1000万円以下の罰金（またはその両方）（著作権法119条1項）", ["law"]],
     ["shoji", "jin", 0, "海賊版を売るために持つ", "海賊版と知りながら、海賊版のDVDを売るために持っておくのは？", "いけない", "してよい", "条件しだいでよい", "売るつもりで海賊版を持つのも侵害とみなされる", "侵害で作られた物を「情を知つて、頒布し、頒布の目的をもつて所持」は侵害とみなす（著作権法113条1項2号）", ["law"]],
+    // 2026-12-22 から（答えが「条件しだいでよい」の場面。前は82場面のうち5つだけで、「条件しだい」を選ばないだけで当たりやすかった）。2026-12-24 から出る
+    ["engen-ongaku", "net", 0, "催しの演奏", "地域のお祭りの舞台で、有名な曲をバンドが演奏するのは？", "条件しだいでよい", "してよい", "いけない", "営利・料金・報酬が無いときだけ演奏できる", "公表された曲は、営利を目的とせず、聴衆から料金を受けず、演奏する人に報酬も払わないときだけ、公に演奏できる。どれかがあれば許可が要る（著作権法38条1項）", ["law"]],
+    ["inyo-reiji", "in", 0, "レポートに人の文章", "自分のレポートに、他人の公表された文章をのせるのは？", "条件しだいでよい", "してよい", "いけない", "引用の条件を満たすときだけ", "公表された著作物は、公正な慣行に合致し、報道・批評・研究などの目的上正当な範囲内なら引用できる（著作権法32条1項）。条件を満たさないのせ方は引用にならない", ["law"]],
+    ["jugyo-copy", "in", 1, "授業のためのコピー", "学校の先生が、授業のために他人の本の何ページか分をコピーして生徒に配るのは？", "条件しだいでよい", "してよい", "いけない", "必要な限度で、著作者の利益を害さないとき", "営利目的でない学校の先生は、授業の過程で必要と認められる限度で、公表された著作物を複製できる。ただし、著作権者の利益を不当に害する場合は除く（著作権法35条1項）", ["law", "g"]],
+    ["joei-dvd", "net", 1, "集会所での映画の上映", "町の集会所で、市販の映画DVDを集まった人に見せるのは？", "条件しだいでよい", "いけない", "してよい", "営利・料金なしのときだけ上映できる", "公表された映画は、営利を目的とせず、観客から料金を受けない場合には、公に上映できる。ただし、上映する人に報酬を払う場合は除く（著作権法38条1項）", ["law"]],
+    ["tosho-copy", "in", 0, "図書館でのコピー", "公立図書館の本を、図書館でコピーしてもらうのは？", "条件しだいでよい", "いけない", "してよい", "調べもののため・一部分・1人1部のとき", "図書館等は、利用者の求めに応じ、調査研究のために、公表された著作物の一部分の複製物を1人につき1部提供できる（著作権法31条1項1号）。まるごとは原則できない", ["law"]],
+    ["shiken-mondai", "in", 1, "試験問題に文章を使う", "入学試験の問題に、公表されている他人の文章を使うのは？", "条件しだいでよい", "してよい", "いけない", "試験に必要な限度で。営利なら補償金", "公表された著作物は、入学試験などの目的上必要と認められる限度で、試験の問題として複製できる。ただし、著作権者の利益を不当に害する場合は除く。営利で行うときは補償金を払う（著作権法36条）", ["law"]],
+    ["shuchi", "in", 1, "国の広報資料の転載", "国の役所が出した広報資料を、新聞や雑誌にのせるのは？", "条件しだいでよい", "いけない", "してよい", "転載を禁じる表示が無ければのせられる", "国等が周知を目的に作った資料は、説明の材料として新聞・雑誌などに転載できる。ただし、転載を禁止する旨の表示がある場合は除く（著作権法32条2項）", ["law"]],
   ];
 
   // 帳の1枚（index.html はこの形で読む）：id・icon・name・cat・lead（ひとことで）・why（解説）・src・h（上級に出す）
@@ -161,15 +169,34 @@
   const EPOCH = "2026-11-07";
   const dn = (date) => Math.round((Date.parse(date) - Date.parse(EPOCH)) / 864e5);
   const mod = (x, m) => ((x % m) + m) % m;
-  const ORD = { q: shuffle(rng(seedOf("ord-q")), QW.map((t) => t.id)), h: shuffle(rng(seedOf("ord-h")), QW.filter((t) => t.h).map((t) => t.id)) };
-  // 今日の5問：場面は毎日5つずつ進み、重ならない
-  function dailyTags(date) {
+  // 2026-12-24（V2）から、答えが「条件しだいでよい」の場面を足した。足すと並びが変わるので、V2 より前の日は前の82場面・前の並びのまま、V2 から新しい並び（ORD2）で進める
+  const V2 = "2026-12-24", N0 = 82;
+  const QW0 = QW.slice(0, N0);
+  const ORD = { q: shuffle(rng(seedOf("ord-q")), QW0.map((t) => t.id)), h: shuffle(rng(seedOf("ord-h")), QW0.filter((t) => t.h).map((t) => t.id)) };
+  // 今日の5問：場面は毎日5つずつ進み、重ならない（前の並び）
+  function dailyOld(date) {
     const d = dn(date), L = ORD.q;
     return [0, 1, 2, 3, 4].map((i) => "q:" + L[mod(5 * d + i, L.length)]);
   }
-  // 上級：上級の場面3つ（今日の5問と重ねない）
+  // 上級：上級の場面3つ（今日の5問と重ねない）（前の並び）
+  function hardOld(date) {
+    const d = dn(date), day = new Set(dailyOld(date).map((t) => t.split(":")[1])), got = new Set(), L = ORD.h;
+    for (let i = 3 * d, n = 0; got.size < 3 && n < L.length * 2; n++) { const x = L[mod(i++, L.length)]; if (!day.has(x)) got.add(x); }
+    return [...got].map((x) => "q:" + x);
+  }
+  // 新しい並び：V2 の直前の9日に出た場面は、並びの後ろ（いちばん最近出たものを最後）に回し、V2 の頃に同じ場面が戻らないようにする
+  const lastSeen = new Map();
+  for (let k = 9; k >= 1; k--) for (const t of dailyOld(addDays(V2, -k))) lastSeen.set(t.split(":")[1], k);
+  const sortRecent = (ids) => { const fresh = ids.filter((x) => !lastSeen.has(x)), old = ids.filter((x) => lastSeen.has(x)).sort((a, b) => lastSeen.get(b) - lastSeen.get(a)); return [...fresh, ...old]; };
+  const ORD2 = { q: sortRecent(shuffle(rng(seedOf("ord2-q")), QW.map((t) => t.id))), h: shuffle(rng(seedOf("ord2-h")), QW.filter((t) => t.h).map((t) => t.id)) };
+  function dailyTags(date) {
+    if (date < V2) return dailyOld(date);
+    const d = dn(date) - dn(V2), L = ORD2.q;
+    return [0, 1, 2, 3, 4].map((i) => "q:" + L[mod(5 * d + i, L.length)]);
+  }
   function hardTags(date) {
-    const d = dn(date), day = new Set(dailyTags(date).map((t) => t.split(":")[1])), got = new Set(), L = ORD.h;
+    if (date < V2) return hardOld(date);
+    const d = dn(date) - dn(V2), day = new Set(dailyTags(date).map((t) => t.split(":")[1])), got = new Set(), L = ORD2.h;
     for (let i = 3 * d, n = 0; got.size < 3 && n < L.length * 2; n++) { const x = L[mod(i++, L.length)]; if (!day.has(x)) got.add(x); }
     return [...got].map((x) => "q:" + x);
   }
